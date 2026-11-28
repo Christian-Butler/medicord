@@ -145,6 +145,7 @@ export const fr = {
         transfer: "Partager des documents avant le rendez-vous",
         import: "Importer documents",
         importing: "Importation du document...",
+        fileSent: "Document envoyé au médecin",
         documentsLoadFailed: "Impossible de charger les documents.",
         when: "Quand",
         calendar: "Ajouter au Calendrier",

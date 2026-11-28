@@ -1,12 +1,13 @@
-import Map from "@/components/map";
+//import Map from "@/components/map";
 import ScreenHeader from "@/components/screen-header";
 import { Colors, Sizes } from "@/constants/theme";
 import { useAddAppointmentToCalendar } from "@/src/hooks/useaddAppointmentToCalendar";
 import { useAppointment } from "@/src/hooks/useAppointment";
 import { useDocuments } from "@/src/hooks/useDocuments";
 import { useOpenDocument } from "@/src/hooks/useOpenDocument";
-import { useUploadDocument } from "@/src/hooks/useUploadDocument";
+import { CATEGORY_ICONS } from "@/src/libs/documentLabel";
 import { chooseDocumentCategory, pickDocumentFile } from "@/src/libs/documentPicker";
+import type { DocumentCategory } from "@/src/types/documentTypes";
 import {
   formatAppointmentDate,
   formatAppointmentTime,
@@ -44,8 +45,11 @@ export default function AppointmentDetails() {
 
   const { addToCalendar, adding } = useAddAppointmentToCalendar();
   const { documents, error: documentsError, refetch } = useDocuments();
-  const { upload, uploading } = useUploadDocument(refetch);
   const { open, openingId } = useOpenDocument();
+  const [importedDocuments, setImportedDocuments] = useState<
+    { name: string; category: DocumentCategory }[]
+  >([]);
+  const [pickingDocument, setPickingDocument] = useState(false);
 
   const doctor = appointment?.doctors;
   const doctorName = doctor?.full_name ?? "Unknown doctor";
@@ -78,18 +82,15 @@ export default function AppointmentDetails() {
   );
 
   async function handleImportDocument() {
-    const category = await chooseDocumentCategory();
-    if (!category) return;
-
-    const file = await pickDocumentFile();
-    if (!file) return;
-
+    setPickingDocument(true);
     try {
-      await upload({
-        ...file,
-        category,
-        doctorId: appointment?.doctor_id ?? undefined,
-      });
+      const category = await chooseDocumentCategory();
+      if (!category) return;
+
+      const file = await pickDocumentFile();
+      if (!file) return;
+
+      setImportedDocuments((current) => [...current, { name: file.name, category }]);
     } catch (err) {
       Alert.alert(
         t("mr-documents.failedTitle"),
@@ -97,6 +98,8 @@ export default function AppointmentDetails() {
           ? err.message
           : t("mr-documents.failed")
       );
+    } finally {
+      setPickingDocument(false);
     }
   }
 
@@ -146,12 +149,12 @@ export default function AppointmentDetails() {
 
               <Pressable
                 accessibilityRole="button"
-                disabled={uploading}
+                disabled={pickingDocument}
                 onPress={handleImportDocument}
                 className="h-[50] w-[100%] rounded-[12px] items-center justify-center bg-[#5085A8]"
               >
                 <Text className="font-medium text-[16px] color-[white]">
-                  {t(uploading ? "appointment-details.importing" : "appointment-details.import")}
+                  {t(pickingDocument ? "appointment-details.importing" : "appointment-details.import")}
                 </Text>
               </Pressable>
 
@@ -161,6 +164,18 @@ export default function AppointmentDetails() {
                 </Text>
               ) : null}
 
+              {importedDocuments.map((document, index) => (
+                <View
+                  key={`${document.name}-${index}`}
+                  style={styles.documentRow}
+                >
+                  <MaterialIcons name={CATEGORY_ICONS[document.category]} size={Sizes.IconLg} color={Colors.secondary} />
+                  <Text numberOfLines={1} style={styles.documentTitle}>
+                    {document.name}
+                  </Text>
+                </View>
+              ))}
+
               {doctorDocuments.map((document) => (
                 <Pressable
                   key={document.id}
@@ -169,7 +184,7 @@ export default function AppointmentDetails() {
                   onPress={() => open(document)}
                   style={styles.documentRow}
                 >
-                  <MaterialIcons name="description" size={Sizes.h4} color={Colors.secondary} />
+                  <MaterialIcons name={CATEGORY_ICONS[document.category]} size={Sizes.IconLg} color={Colors.secondary} />
                   <Text numberOfLines={1} style={styles.documentTitle}>
                     {document.title}
                   </Text>
@@ -218,7 +233,7 @@ export default function AppointmentDetails() {
               <Text style={styles.sectionTitle}>{t(`appointment-details.where`)}</Text>
               <Text className="text-[16px] font-regular mb-6">{locationText}</Text>
 
-              {showMap ? <Map
+              {/*  {showMap ? <Map
                 longitude={doctorLong}
                 latitude={doctorLat} /> : null}
               <Pressable
@@ -231,6 +246,7 @@ export default function AppointmentDetails() {
                   {t(showMap ? "appointment-details.hideMap" : "appointment-details.map")}
                 </Text>
               </Pressable>
+              */}
             </View>
 
             <View style={styles.section}>

@@ -5,22 +5,15 @@ import { useDocuments } from "@/src/hooks/useDocuments";
 import { useOpenDocument } from "@/src/hooks/useOpenDocument";
 import { useShareDocument } from "@/src/hooks/useShareDocument";
 import { useUploadDocument } from "@/src/hooks/useUploadDocument";
-import { categoryLabel } from "@/src/libs/documentLabel";
+import { CATEGORY_ICONS, categoryLabel } from "@/src/libs/documentLabel";
 import { chooseDocumentCategory, pickDocumentFile } from "@/src/libs/documentPicker";
-import type { DocumentCategory, MedicalDocument } from "@/src/types/documentTypes";
+import type { MedicalDocument } from "@/src/types/documentTypes";
 import { MaterialIcons } from "@expo/vector-icons";
 import { useFocusEffect } from "expo-router";
 import React, { useCallback, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { ActionSheetIOS, Alert, Platform, Text, TouchableOpacity, View } from "react-native";
 import { ScrollView } from "react-native-gesture-handler";
-
-const CATEGORY_ICONS: Record<DocumentCategory, keyof typeof MaterialIcons.glyphMap> = {
-    prescription: "assignment",
-    lab_result: "science",
-    referral: "forward-to-inbox",
-    other: "description",
-};
 
 // Newest first, split by the year the document was added: [["2026", [...]], ["2025", [...]]]
 function groupByYear(documents: MedicalDocument[]): [string, MedicalDocument[]][] {

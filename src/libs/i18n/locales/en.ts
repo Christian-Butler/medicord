@@ -144,6 +144,7 @@ export const en = {
         "Endocrinology": "Endocrinology",
         transfer: "Share documents prior to appointment",
         import: "Import documents",
+        fileSent: "File sent to doctor",
         when: "When it is",
         calendar: "Add to Calendar",
         modify: " Modify ",
@@ -234,10 +235,10 @@ export const en = {
         continue: "I have a GP's note",
     },
     "gp-referral-overlay": {
-        read: "Do you have a GP's note ?",
-        requires: "Before proceeding with the booking, verify that you have a GP's note",
+        read: "Do you have a GP's referral ?",
+        requires: "Before proceeding with the booking, verify that you have a GP's referral",
         takeTo: "Book appointment with my GP",
-        continue: "I have a GP's note",
+        continue: "I have a GP's refferal",
     },
     "success-booking": {
         title: "Your appointment has been successfully booked!",
