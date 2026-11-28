@@ -26,7 +26,7 @@ export const en = {
         "Gastroenterology": "Gastroenterology",
         "Gynaecology": "Gynecology",
         "Endocrinology": "Endocrinology",
-        noSearch: "Doctors couldn't be searched",
+        noSearch: "Doctors could not be searched",
     },
     "doctor-carousel": {
         specialty: "By specialty",
@@ -181,7 +181,7 @@ export const en = {
 
     },
     "first-patient-overlay": {
-        query: "Is this your first time booking this practitioner ?",
+        query: "Is this your first time booking this practitioner?",
         yes: "Yes, I am a new patient",
         no: "No, I am a returning patient",
     },
@@ -292,7 +292,7 @@ export const en = {
         "Endocrinology": "Endocrinology",
     },
     "edit-appointment": {
-        name: "Modifiy appointment",
+        name: "Reschedule appointment",
         missing: "Missing appointment",
         unselectedD: "Please select a date",
         unselectedT: "Please select a time",
@@ -314,11 +314,11 @@ export const en = {
         loading: "Loading appointment...",
         notice: " By modifying this appointment, I am confirming my presence at that day and hour. I am aware that by failing to attend, or not notifying my unavailability may result in getting blacklisted.",
         saving: "Saving...",
-        confirm: "Confirm changes",
+        confirm: "Confirm rescheduling",
     },
     "cancel-appointment-overlay": {
-        query: "Do you want to postpone or cancel your appointment?",
-        post: "Postpone my appointment",
+        query: "Do you want to reschedule or cancel your appointment?",
+        post: "Reschedule my appointment",
         cancelling: "Cancelling...",
         cancel: "Cancel my appointment",
     },
@@ -880,7 +880,7 @@ export const en = {
         prescription: "Medication prescription",
         ask: "Ask for renewal",
         waiting: "Waiting...",
-        empty: "Import a prescption in Documents first before asking its renewal here!",
+        empty: "Import a prescription in Documents first before asking its renewal here!",
         approved: "Approved"
     },
     "renew-modal": {
@@ -965,6 +965,7 @@ export const en = {
         creating: "Creating account...",
         confirm: "Create account",
         login: "Already have an account? Log in",
+        registerP: "Confirm password"
     },
     login: {
         name: "Medicord",
@@ -1013,5 +1014,35 @@ export const en = {
     },
     useMedicalRecords: {
         fail: "Failed to load records",
+    },
+    calendar: {
+        failedTitle: "Couldn't add to calendar",
+        alreadyAdded: "Already in your calendar",
+        permissionOff: "Calendar access is off. You can turn it on in Settings.",
+        added: "Added to your calendar",
+        medicationAdded: "Your routine will repeat on the days you chose until the end date.",
+        failed: "Something went wrong. Please try again.",
+        remindersSet: "We'll also remind you before your appointment.",
+        yourDoctor: "your doctor",
+        appointmentWith: "Appointment with",
+    },
+    alarm: {
+        failedTitle: "Couldn't set alarm",
+        alreadySet: "Alarm already set",
+        permissionOff: "Notifications are off. You can turn them on in Settings.",
+        createdFor: "Alarm set for {{name}}",
+        failed: "Something went wrong. Please try again.",
+    },
+    documents: {
+        whatKind: "What kind of document is it?",
+        cancel: "Cancel",
+        prescription: "Prescription",
+        lab_result: "Lab result",
+        referral: "Referral",
+        other: "Other",
+        openFailed: "Couldn't open document",
+        shareUnavailable: "Sharing isn't available on this device.",
+        shareFailed: "Couldn't share document",
+        tryAgain: "Please try again.",
     },
 } as const;

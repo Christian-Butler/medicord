@@ -41,7 +41,7 @@ export function useCreateAlarm() {
           schedule
         );
       } catch (err) {
-        fail(err instanceof Error ? err.message : t("alarm.failed", "Something went wrong. Please try again."));
+        fail(t("alarm.failed", "Something went wrong. Please try again."));
       } finally {
         setLoading(false);
       }

@@ -36,7 +36,9 @@ export function useShareDocument() {
       } catch (err) {
         Alert.alert(
           t("documents.shareFailed", "Couldn't share document"),
-          err instanceof Error ? err.message : undefined
+          err instanceof Error && err.message === t("documents.shareUnavailable")
+            ? err.message
+            : t("documents.tryAgain", "Please try again.")
         );
       } finally {
         setSharingId(null);

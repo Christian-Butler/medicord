@@ -43,7 +43,7 @@ export function useAddMedicationToCalendar() {
         );
         return true;
       } catch (err) {
-        fail(err instanceof Error ? err.message : t("calendar.failed", "Something went wrong. Please try again."));
+        fail(t("calendar.failed", "Something went wrong. Please try again."));
         return false;
       } finally {
         setAdding(false);

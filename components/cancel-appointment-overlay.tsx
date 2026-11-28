@@ -42,24 +42,26 @@ export default function CancelAppointmentOverlay({
           </Text>
 
           <Pressable
-            onPress={onCancelAppointment}
+            onPress={onPostpone}
             disabled={cancelling}
-            style={{ marginBottom: Sizes.h5, height: Buttons.height, alignItems: "center", justifyContent: "center", borderRadius: Sizes.p3, backgroundColor: Colors.bg2, opacity: cancelling ? 0.6 : 1 }}
+            style={{ marginBottom: Sizes.h5, height: Buttons.height, alignItems: "center", justifyContent: "center", borderRadius: Sizes.p3, backgroundColor: Colors.bg2 }}
           >
             <Text style={{ fontSize: Sizes.paragraph, fontWeight: "500", color: Colors.secondary }}>
+              {t(`cancel-appointment-overlay.post`)}
+            </Text>
+          </Pressable>
+          <Pressable
+            onPress={onCancelAppointment}
+            disabled={cancelling}
+            style=
+            {{ marginBottom: Sizes.h5, height: Buttons.height, alignItems: "center", justifyContent: "center", borderRadius: Sizes.p3, backgroundColor: Colors.delete }}
+          >
+            <Text style={{ fontSize: Sizes.paragraph, fontWeight: "500", color: Colors.bg2 }}>
               {cancelling ? t(`cancel-appointment-overlay.cancelling`) : t(`cancel-appointment-overlay.cancel`)}
             </Text>
           </Pressable>
 
-          <Pressable
-            onPress={onPostpone}
-            disabled={cancelling}
-            style={{ height: Buttons.height, alignItems: "center", justifyContent: "center", borderRadius: Sizes.p3, backgroundColor: Colors.primary }}
-          >
-            <Text style={{ fontSize: Sizes.paragraph, fontWeight: "500", color: Colors.bg2 }}>
-              {t(`cancel-appointment-overlay.post`)}
-            </Text>
-          </Pressable>
+
 
 
         </View>

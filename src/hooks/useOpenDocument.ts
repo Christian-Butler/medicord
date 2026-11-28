@@ -21,7 +21,7 @@ export function useOpenDocument() {
       } catch (err) {
         Alert.alert(
           t("documents.openFailed", "Couldn't open document"),
-          err instanceof Error ? err.message : undefined
+          t("documents.tryAgain", "Please try again.")
         );
       } finally {
         setOpeningId(null);
