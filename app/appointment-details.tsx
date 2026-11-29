@@ -1,8 +1,10 @@
 //import Map from "@/components/map";
+import CancelAppointmentOverlay from "@/components/cancel-appointment-overlay";
 import ScreenHeader from "@/components/screen-header";
-import { Colors, Sizes } from "@/constants/theme";
+import { Buttons, Colors, Sizes } from "@/constants/theme";
 import { useAddAppointmentToCalendar } from "@/src/hooks/useaddAppointmentToCalendar";
 import { useAppointment } from "@/src/hooks/useAppointment";
+import { useCancelAppointment } from "@/src/hooks/useCancelAppointment";
 import { useDocuments } from "@/src/hooks/useDocuments";
 import { useOpenDocument } from "@/src/hooks/useOpenDocument";
 import { CATEGORY_ICONS } from "@/src/libs/documentLabel";
@@ -36,6 +38,7 @@ export default function AppointmentDetails() {
   }>();
 
   const { t } = useTranslation();
+  const [showCancelOverlay, setShowCancelOverlay] = useState(false);
 
   const {
     appointment,
@@ -44,6 +47,7 @@ export default function AppointmentDetails() {
   } = useAppointment(appointmentId ? String(appointmentId) : undefined);
 
   const { addToCalendar, adding } = useAddAppointmentToCalendar();
+  const { cancelById, cancelling } = useCancelAppointment();
   const { documents, error: documentsError, refetch } = useDocuments();
   const { open, openingId } = useOpenDocument();
   const [importedDocuments, setImportedDocuments] = useState<
@@ -103,6 +107,36 @@ export default function AppointmentDetails() {
     }
   }
 
+  function closeCancelOverlay() {
+    if (!cancelling) setShowCancelOverlay(false);
+  }
+
+  function handlePostponeAppointment() {
+    if (!appointment) return;
+
+    setShowCancelOverlay(false);
+    router.push({
+      pathname: "/edit-appointment" as never,
+      params: { appointmentId: appointment.id },
+    });
+  }
+
+  async function handleCancelAppointment() {
+    if (!appointment) return;
+
+    try {
+      await cancelById(appointment.id);
+      setShowCancelOverlay(false);
+      router.back();
+    } catch (err) {
+      console.error("[appointmentDetails] cancel failed:", err);
+      Alert.alert(
+        t("appointment-details.cancelFailed"),
+        err instanceof Error ? err.message : t("appointment-details.cancelFailed")
+      );
+    }
+  }
+
   const dateText = appointment
     ? formatAppointmentDate(appointment.starts_at)
     : "";
@@ -151,9 +185,12 @@ export default function AppointmentDetails() {
                 accessibilityRole="button"
                 disabled={pickingDocument}
                 onPress={handleImportDocument}
-                className="h-[50] w-[100%] rounded-[12px] items-center justify-center bg-[#5085A8]"
+                style={{ height: Buttons.height, borderRadius: Sizes.p3, backgroundColor: Colors.primary }}
+                className=" items-center justify-center"
               >
-                <Text className="font-medium text-[16px] color-[white]">
+                <Text
+                  style={{ fontWeight: "500", fontSize: Sizes.paragraph, color: Colors.bg2 }}
+                >
                   {t(pickingDocument ? "appointment-details.importing" : "appointment-details.import")}
                 </Text>
               </Pressable>
@@ -231,7 +268,7 @@ export default function AppointmentDetails() {
 
             <View style={styles.section}>
               <Text style={styles.sectionTitle}>{t(`appointment-details.where`)}</Text>
-              <Text className="text-[16px] font-regular mb-6">{locationText}</Text>
+              <Text style={{ fontSize: Sizes.paragraph, marginBottom: Sizes.p0 }} className=" font-regular">{locationText}</Text>
 
               {/*  {showMap ? <Map
                 longitude={doctorLong}
@@ -280,7 +317,16 @@ export default function AppointmentDetails() {
                 </Pressable>
 
               </View>
-
+              <Pressable
+                style={styles.deleteButton}
+                accessibilityRole="button"
+                disabled={cancelling}
+                onPress={() => setShowCancelOverlay(true)}
+              >
+                <Text style={styles.deleteButtonText}>
+                  {t("appointment-details.delete")}
+                </Text>
+              </Pressable>
             </View>
 
             <View style={styles.section}>
@@ -292,6 +338,13 @@ export default function AppointmentDetails() {
           </>
         ) : null}
       </ScrollView>
+      <CancelAppointmentOverlay
+        visible={showCancelOverlay}
+        cancelling={cancelling}
+        onClose={closeCancelOverlay}
+        onPostpone={handlePostponeAppointment}
+        onCancelAppointment={handleCancelAppointment}
+      />
     </View>
   );
 }
@@ -415,23 +468,35 @@ const styles = StyleSheet.create({
     color: Colors.secondary,
     fontSize: Sizes.paragraph,
   },
-
   postpone: {
     flexDirection: "row",
-    gap: 8,
-    height: 50,
+    gap: Sizes.p0,
+    height: Buttons.height,
     borderRadius: Sizes.p3,
-    backgroundColor: "#fff",
-    paddingHorizontal: 24,
+    backgroundColor: Colors.bg2,
+    paddingHorizontal: Sizes.h2,
     alignItems: "center",
     justifyContent: "center",
   },
+  deleteButton: {
+    marginTop: Sizes.h2,
+    flexDirection: "row",
+    height: Buttons.height,
+    borderRadius: Sizes.p3,
+    backgroundColor: Colors.delete,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  deleteButtonText: {
+    fontSize: Sizes.paragraph,
+    fontWeight: "500",
+    color: Colors.bg2
+  },
   outlineButton: {
     flexDirection: "row",
-    gap: 8,
-    height: 50,
+    gap: Sizes.p0,
+    height: Buttons.height,
     width: "100%",
-
     borderRadius: Sizes.p3,
     backgroundColor: Colors.bg2,
     alignItems: "center",
@@ -450,10 +515,10 @@ const styles = StyleSheet.create({
   },
 
   whenText: {
-    marginLeft: 8,
-    fontSize: 16,
+    marginLeft: Sizes.p0,
+    fontSize: Sizes.paragraph,
     fontWeight: "400",
-    color: "#000",
+    color: Colors.text,
   },
 
   whenRight: {
@@ -462,26 +527,26 @@ const styles = StyleSheet.create({
 
   primaryButton: {
     flexDirection: "row",
-    gap: 8,
-    height: 50,
-    backgroundColor: "#5085A8",
-    paddingHorizontal: 22,
-    borderRadius: 12,
+    gap: Sizes.p0,
+    height: Buttons.height,
+    backgroundColor: Colors.primary,
+    paddingHorizontal: Sizes.h4,
+    borderRadius: Sizes.p3,
     alignItems: "center",
     justifyContent: "center",
   },
 
   primaryButtonText: {
-    fontSize: 16,
+    fontSize: Sizes.paragraph,
     fontWeight: "500",
-    color: "#fff",
+    color: Colors.bg2,
   },
 
   callButton: {
-    height: 50,
+    height: Buttons.height,
     width: "100%",
-    borderRadius: 12,
-    backgroundColor: "#fff",
+    borderRadius: Sizes.p3,
+    backgroundColor: Colors.bg2,
     alignItems: "center",
     justifyContent: "center",
     flexDirection: "row",
@@ -489,15 +554,15 @@ const styles = StyleSheet.create({
   },
 
   callButtonText: {
-    fontSize: 16,
+    fontSize: Sizes.paragraph,
     fontWeight: "500",
-    color: "#0D5175",
+    color: Colors.secondary,
   },
   messageButton: {
-    height: 50,
+    height: Buttons.height,
     width: "100%",
-    marginTop: 12,
-    borderRadius: 12,
+    marginTop: Sizes.p3,
+    borderRadius: Sizes.p3,
     backgroundColor: "#fff",
     alignItems: "center",
     justifyContent: "center",

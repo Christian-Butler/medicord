@@ -26,8 +26,8 @@ export default function Prescription({
                             <BriefcaseMedicalIcon size={Sizes.IconLg} color={Colors.bg2} strokeWidth={2} />
                         </View>
 
-                        <Text style={{ marginBottom: Sizes.h1, textAlign: "center", fontSize: Sizes.h4, fontWeight: "600", lineHeight: 28, color: Colors.text }}>
-                            {t(`first-patient-overlay.info`)}
+                        <Text style={{ marginBottom: Sizes.h1, textAlign: "center", fontSize: Sizes.h4, fontWeight: "500", lineHeight: 28, color: Colors.text }}>
+                            {t(`prescription-overlay.info`)}
                         </Text>
 
                         <Pressable

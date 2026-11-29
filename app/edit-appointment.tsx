@@ -1,11 +1,13 @@
 import WeeklyCalendar from "@/components/calendar";
+import CancelAppointmentOverlay from "@/components/cancel-appointment-overlay";
 import HoursBooking from "@/components/hours-select";
 import ScreenHeader from "@/components/screen-header";
 import UpdateAppointmentSuccessOverlay from "@/components/updated-booking-overlay";
-import { Colors, Sizes } from "@/constants/theme";
+import { Buttons, Colors, Sizes } from "@/constants/theme";
 import { useAppointment } from "@/src/hooks/useAppointment";
-import { useAvailableTimes } from "@/src/hooks/useAvailableTimes";
 import { useAvailableDates } from "@/src/hooks/useAvailableDates";
+import { useAvailableTimes } from "@/src/hooks/useAvailableTimes";
+import { useCancelAppointment } from "@/src/hooks/useCancelAppointment";
 import { useUpdateAppointment } from "@/src/hooks/useUpdateAppointment";
 import { useAddAppointmentToCalendar } from "@/src/hooks/useaddAppointmentToCalendar";
 import type { Appointment } from "@/src/types/appointmentTypes";
@@ -21,6 +23,7 @@ import { router, useLocalSearchParams } from "expo-router";
 import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
+  Alert,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -39,12 +42,14 @@ export default function EditAppointment() {
     error: appointmentError,
   } = useAppointment(appointmentId ? String(appointmentId) : undefined);
   const { addToCalendar } = useAddAppointmentToCalendar();
+  const { cancelById, cancelling } = useCancelAppointment();
   const [updatedAppointment, setUpdatedAppointment] = useState<Appointment | null>(null);
 
   const { update, updating, updateError } = useUpdateAppointment();
   const [isChecked, setChecked] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [updateAppointmentOverlay, setUpdateAppointmentOverlay] = useState(false);
+  const [showCancelOverlay, setShowCancelOverlay] = useState(false);
 
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
   const [selectedTime, setSelectedTime] = useState<string | null>(null);
@@ -146,8 +151,32 @@ export default function EditAppointment() {
     }
   }
 
+  async function handleCancelAppointment() {
+    if (!appointment) return;
+
+    try {
+      await cancelById(appointment.id);
+      setShowCancelOverlay(false);
+      router.back();
+    } catch (err) {
+      console.error("[EditAppointment] cancel failed:", err);
+      Alert.alert(
+        t("appointment-details.cancelFailed"),
+        err instanceof Error
+          ? err.message
+          : t("appointment-details.cancelFailed")
+      );
+    }
+  }
+
   const visibleError =
     formError ?? appointmentError ?? updateError ?? availabilityDatesError;
+  const confirm = Boolean(
+    appointmentId &&
+    selectedDate &&
+    selectedTime &&
+    isChecked
+  );
 
   return (
     <View style={styles.page}>
@@ -242,15 +271,40 @@ export default function EditAppointment() {
 
         <Pressable
           accessibilityRole="button"
-          disabled={updating}
+          disabled={!confirm || updating}
           onPress={handleConfirmChanges}
-          style={[styles.containerButton, updating ? styles.disabledButton : null]}
+          style={[
+            styles.containerButton,
+            confirm ? styles.successButton : styles.disabledButton,
+            updating ? styles.disabledButton : null,
+          ]}
         >
           <Text style={styles.buttonText}>
             {updating ? t(`edit-appointment.saving`) : t(`edit-appointment.confirm`)}
           </Text>
         </Pressable>
+
+        <Pressable
+          style={styles.cancelButton}
+          accessibilityRole="button"
+          disabled={!appointment || cancelling}
+          onPress={() => setShowCancelOverlay(true)}
+        >
+          <Text style={styles.cancelButtonText}>
+            {t("appointment-details.delete")}
+          </Text>
+        </Pressable>
       </ScrollView>
+
+      <CancelAppointmentOverlay
+        visible={showCancelOverlay}
+        cancelling={cancelling}
+        onClose={() => {
+          if (!cancelling) setShowCancelOverlay(false);
+        }}
+        onPostpone={() => setShowCancelOverlay(false)}
+        onCancelAppointment={handleCancelAppointment}
+      />
 
       <UpdateAppointmentSuccessOverlay
         visible={updateAppointmentOverlay}
@@ -267,7 +321,7 @@ export default function EditAppointment() {
 const styles = StyleSheet.create({
   page: {
     flex: 1,
-    backgroundColor: "#EEF9FB",
+    backgroundColor: Colors.bg1,
   },
 
   scroll: {
@@ -275,13 +329,13 @@ const styles = StyleSheet.create({
   },
 
   scrollContent: {
-    paddingTop: 26,
+    paddingTop: Sizes.h2,
     paddingBottom: 120,
   },
 
   sectionTitle: {
-    fontSize: 22,
-    color: "#000",
+    fontSize: Sizes.h4,
+    color: Colors.text,
   },
 
   month: {
@@ -314,43 +368,43 @@ const styles = StyleSheet.create({
     width: Sizes.width - 50,
     alignSelf: "center",
     justifyContent: "space-between",
-    marginBottom: 20,
+    marginBottom: Sizes.h4,
   },
 
   calendarContainer: {
-    marginBottom: 26,
+    marginBottom: Sizes.h2,
   },
 
   hoursContainer: {
-    marginBottom: 22,
+    marginBottom: Sizes.h3,
   },
 
   statusContainer: {
     width: "90%",
     alignSelf: "center",
-    marginBottom: 16,
-    borderRadius: 12,
-    backgroundColor: "#E8F4FA",
-    padding: 12,
+    marginBottom: Sizes.paragraph,
+    borderRadius: Sizes.p3,
+    backgroundColor: Colors.bg1,
+    padding: Sizes.p3,
   },
 
   statusText: {
-    color: "#333",
-    fontSize: 14,
+    color: Colors.text,
+    fontSize: Sizes.sm,
   },
 
   errorContainer: {
     width: "90%",
     alignSelf: "center",
-    marginBottom: 16,
-    borderRadius: 12,
-    backgroundColor: "#FFECEC",
-    padding: 12,
+    marginBottom: Sizes.paragraph,
+    borderRadius: Sizes.p3,
+    backgroundColor: Colors.infoMuted,
+    padding: Sizes.p3,
   },
 
   errorText: {
-    color: "#B42318",
-    fontSize: 14,
+    color: Colors.error,
+    fontSize: Sizes.sm,
   },
 
   noticeRow: {
@@ -362,33 +416,54 @@ const styles = StyleSheet.create({
   },
 
   noticeText: {
-    fontSize: 14,
-    lineHeight: 20,
+    fontSize: Sizes.sm,
+    lineHeight: Sizes.h4,
     fontWeight: "400",
     maxWidth: 300,
-    color: "#333",
+    color: Colors.text,
   },
 
   containerButton: {
-    width: "96%",
-    backgroundColor: "#5085A8",
-    height: 50,
+    width: "95%",
+    backgroundColor: Colors.primary,
+    height: Buttons.height,
     alignItems: "center",
     alignSelf: "center",
     justifyContent: "center",
-    marginTop: 30,
+    marginTop: Sizes.h1,
     paddingTop: 8,
     paddingBottom: 8,
-    borderRadius: 14,
+    borderRadius: Sizes.p3,
   },
 
   disabledButton: {
     opacity: 0.6,
   },
 
-  buttonText: {
-    fontSize: 16,
+  successButton: {
+    backgroundColor: Colors.success,
+  },
+
+  cancelButton: {
+    marginTop: Sizes.h2,
+    marginHorizontal: Sizes.p2,
+    flexDirection: "row",
+    height: Buttons.height,
+    borderRadius: Sizes.p3,
+    backgroundColor: Colors.delete,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+
+  cancelButtonText: {
+    fontSize: Sizes.paragraph,
     fontWeight: "500",
-    color: "#fff",
+    color: Colors.bg2,
+  },
+
+  buttonText: {
+    fontSize: Sizes.paragraph,
+    fontWeight: "500",
+    color: Colors.bg2,
   },
 });
