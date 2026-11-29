@@ -1,7 +1,7 @@
 import { Buttons, Colors, Inputs, Sizes } from "@/constants/theme";
 import { searchDoctors } from "@/src/api/doctors/api";
 import { MaterialIcons } from "@expo/vector-icons";
-import DateTimePicker, { DateTimePickerEvent } from "@react-native-community/datetimepicker";
+import { DateTimePickerEvent } from "@react-native-community/datetimepicker";
 import { Search } from "lucide-react-native";
 import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -241,10 +241,7 @@ export default function RenewModal({ visible, loading, error, onConfirm, onClose
                             }}
                         />
                     </View>
-                    <Text>
-
-                    </Text>
-                    <View style={{ flexDirection: "row", justifyContent: "space-between", marginTop: Sizes.p0 }}>
+                    {/*  <View style={{ flexDirection: "row", justifyContent: "space-between", marginTop: Sizes.p0 }}>
                         <Pressable
                             onPress={() => setShowPicker((current) => current === "start" ? null : "start")}
                             style={{
@@ -262,6 +259,7 @@ export default function RenewModal({ visible, loading, error, onConfirm, onClose
                                 {start ? start.toLocaleDateString() : t("renew-modal.start")}
                             </Text>
                         </Pressable>
+                    
                         <Pressable
                             onPress={() => setShowPicker((current) => current === "end" ? null : "end")}
                             style={{
@@ -280,6 +278,7 @@ export default function RenewModal({ visible, loading, error, onConfirm, onClose
                             </Text>
                         </Pressable>
                     </View>
+
                     <View style={{ alignItems: "center" }}>
                         {showPicker === "start" && (
                             <DateTimePicker
@@ -300,6 +299,7 @@ export default function RenewModal({ visible, loading, error, onConfirm, onClose
                             />
                         )}
                     </View>
+                    */}
                     {error ? (
                         <Text style={{ marginTop: Sizes.p2, fontSize: Sizes.paragraph, color: Colors.error }}>{error}</Text>
                     ) : null}

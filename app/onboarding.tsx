@@ -3,30 +3,31 @@ import { router } from "expo-router";
 import React from "react";
 import { Image, Text, View } from "react-native";
 import AppIntroSlider from 'react-native-app-intro-slider';
+import { useTranslation } from "react-i18next";
 import { Colors, Sizes } from '../constants/theme';
 
-const slides = [
-    {
-        id: 1,
-        title: "Welcome to Medicord",
-        description: "We're glad that you've chosen this app for a better medical experience.\n\nFollow through a quick onboarding to familiarise yourself with our features and to finalise your profile!",
-        image: require('../assets/images/Medicord-Logo.png'),
-    },
-    {
-        id: 2,
-        title: "Discover our services",
-        description: "In Medicord you can book appointments with doctors, create a medication routine for any treatment you are following, and fill in any medical history that will be useful to know!",
-        image: require('../assets/images/onboard-img1.webp'),
-    },
-    {
-        id: 3,
-        title: "Choose a GP",
-        description: "After you finish the onboarding process you will have to find your GP to access to all the doctor booking services. You change your GP anytime by going to your Profile.",
-        image: require('../assets/images/onboard-img2.webp'),
-    }
-]
-
 export default function OnboardingScreen() {
+    const { t } = useTranslation();
+    const slides = [
+        {
+            id: 1,
+            title: t("onboarding.slide1Title"),
+            description: t("onboarding.slide1Description"),
+            image: require('../assets/images/Medicord-Logo.png'),
+        },
+        {
+            id: 2,
+            title: t("onboarding.slide2Title"),
+            description: t("onboarding.slide2Description"),
+            image: require('../assets/images/onboard-img1.webp'),
+        },
+        {
+            id: 3,
+            title: t("onboarding.slide3Title"),
+            description: t("onboarding.slide3Description"),
+            image: require('../assets/images/onboard-img2.webp'),
+        }
+    ]
 
     const buttonLabel = (label: string) => {
         return (
@@ -89,8 +90,8 @@ export default function OnboardingScreen() {
                 backgroundColor: Colors.primary,
                 width: 30,
             }}
-            renderNextButton={() => buttonLabel("Next")}
-            renderDoneButton={() => buttonLabel("Done")}
+            renderNextButton={() => buttonLabel(t("onboarding.next"))}
+            renderDoneButton={() => buttonLabel(t("onboarding.done"))}
             onDone={async () => {
                 try {
                     await AsyncStorage.setItem('@OnboardingCompleted', 'true');

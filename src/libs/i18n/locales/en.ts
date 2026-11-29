@@ -1,5 +1,15 @@
 
 export const en = {
+    onboarding: {
+        slide1Title: "Welcome to Medicord",
+        slide1Description: "We're glad that you've chosen this app for a better medical experience.\n\nFollow through a quick onboarding to familiarise yourself with our features and to finalise your profile!",
+        slide2Title: "Discover our services",
+        slide2Description: "In Medicord you can book appointments with doctors, create a medication routine for any treatment you are following, and fill in any medical history that will be useful to know!",
+        slide3Title: "Choose a GP",
+        slide3Description: "After you finish the onboarding process you will have to find your GP to access all the doctor booking services. You can change your GP anytime by going to your Profile.",
+        next: "Next",
+        done: "Done",
+    },
     tabs: {
         index: 'Home',
         servicesHub: 'Services Hub',
