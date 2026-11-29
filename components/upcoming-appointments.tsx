@@ -1,8 +1,8 @@
 import { Buttons, Colors, Sizes } from "@/constants/theme";
 import { useAppointmentList } from "@/src/hooks/useAppointmentList";
 import { formatAppointmentDateTime } from "@/src/utils/dateTime";
-import { router } from "expo-router";
-import React, { useState } from "react";
+import { router, useFocusEffect } from "expo-router";
+import React, { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   FlatList,
@@ -19,11 +19,17 @@ import {
 const CARD_GAP = 14;
 
 export default function UpcomingAppointments() {
-  const { upcomingAppointments, loading, error } = useAppointmentList();
+  const { upcomingAppointments, loading, error, refetch } = useAppointmentList();
   const [activeIndex, setActiveIndex] = useState(0);
   const { width } = useWindowDimensions();
   const cardWidth = width - 36;
   const { t } = useTranslation();
+
+  useFocusEffect(
+    useCallback(() => {
+      refetch().catch(() => {});
+    }, [refetch])
+  );
 
   function handleScroll(event: NativeSyntheticEvent<NativeScrollEvent>) {
     const offsetX = event.nativeEvent.contentOffset.x;

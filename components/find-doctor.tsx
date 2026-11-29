@@ -1,4 +1,4 @@
-import { searchDoctorsByName } from "@/src/api/doctors/api";
+import { searchDoctors } from "@/src/api/doctors/api";
 import { useProfile } from "@/src/hooks/useProfile";
 import { router } from "expo-router";
 import { Search, Siren } from "lucide-react-native";
@@ -44,7 +44,7 @@ export default function FindDoctor() {
       try {
         setLoading(true);
         setError(null);
-        const results = await searchDoctorsByName(trimmedSearchQuery);
+        const results = await searchDoctors(trimmedSearchQuery);
         setDoctors(
           (results as DoctorSearchResult[]).filter(
             (doctor) => doctor.specialty !== "GP" || doctor.id === gp?.id,

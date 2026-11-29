@@ -3,7 +3,7 @@ import DoctorHeader from "@/components/doctor-details-header";
 import FirstTimeBookingOverlay from "@/components/first-patient-overlay";
 import GPOverlay from "@/components/gp-referral-overlay";
 import ScreenHeader from "@/components/screen-header";
-import { Colors } from "@/constants/theme";
+import { Colors, Sizes } from "@/constants/theme";
 import { useDoctor } from "@/src/hooks/useDoctor";
 import { useProfile } from "@/src/hooks/useProfile";
 import { router, useLocalSearchParams } from "expo-router";
@@ -81,7 +81,9 @@ export default function DoctorDetails() {
 
 
   return (
-    <View className="flex-1 bg-[#EEF9FB]">
+    <View
+      style={{ backgroundColor: Colors.bg1 }}
+      className="flex-1">
       <ScreenHeader title={doctorName} />
       <ScrollView>
         <View className="flex-1">
@@ -90,11 +92,11 @@ export default function DoctorDetails() {
 
         <View className="pt-4 pb-60 px-6">
           {loading ? (
-            <Text style={{ color: Colors.text, paddingBottom: 12 }}>{t(`doctor-details.loading`)}</Text>
+            <Text style={{ color: Colors.text, paddingBottom: Sizes.p3 }}>{t(`doctor-details.loading`)}</Text>
           ) : null}
 
           {error ? (
-            <Text style={{ color: Colors.error, paddingBottom: 12 }}>{error}</Text>
+            <Text style={{ color: Colors.error, paddingBottom: Sizes.p3 }}>{error}</Text>
           ) : null}
 
           {bio ? (

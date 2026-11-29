@@ -9,8 +9,8 @@ export const fr = {
     },
     "find-doctor": {
         find: "Trouver un médecin",
-        search: "Rechercher le nom d'un médecin",
-        name: "Par nom",
+        search: "Rechercher un nom de médecin ou une spécialité",
+        name: "Par nom ou spécialité",
         searching: "Recherche en cours...",
         noDoctors: "Aucun médecin trouvé.",
         "GP": "Généraliste",

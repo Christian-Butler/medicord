@@ -32,17 +32,34 @@ export async function getDoctorsBySpecialty(specialty: string) {
   return data ?? [];
 }
 
-export async function searchDoctorsByName(searchQuery: string) {
-  const { data, error } = await supabase
-    .from("doctors")
-    .select("id, full_name, specialty, avatar_url")
-    .eq("is_active", true)
-    .ilike("full_name", `%${searchQuery}%`)
-    .order("full_name", { ascending: true });
+export async function searchDoctors(searchQuery: string) {
+  const searchPattern = `%${searchQuery}%`;
+  const [nameResult, specialtyResult] = await Promise.all([
+    supabase
+      .from("doctors")
+      .select("id, full_name, specialty, avatar_url")
+      .eq("is_active", true)
+      .ilike("full_name", searchPattern),
+    supabase
+      .from("doctors")
+      .select("id, full_name, specialty, avatar_url")
+      .eq("is_active", true)
+      .ilike("specialty", searchPattern),
+  ]);
 
-  if (error) throw error;
+  if (nameResult.error) throw nameResult.error;
+  if (specialtyResult.error) throw specialtyResult.error;
 
-  return data ?? [];
+  const doctorsById = new Map(
+    [...(nameResult.data ?? []), ...(specialtyResult.data ?? [])].map((doctor) => [
+      doctor.id,
+      doctor,
+    ] as const),
+  );
+
+  return [...doctorsById.values()].sort((first, second) =>
+    first.full_name.localeCompare(second.full_name),
+  );
 }
 
 export async function getDoctorById(id: string) {

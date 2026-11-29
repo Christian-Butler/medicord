@@ -183,7 +183,7 @@ export default function MedicationForm({
   );
 
   return (
-    <View style={{ marginHorizontal: Sizes.h4, paddingBottom: Sizes.h1 + Sizes.h3, paddingTop: Sizes.h2 }}>
+    <View style={{ marginHorizontal: Sizes.h4, paddingBottom: Sizes.boxS + Sizes.p3, paddingTop: Sizes.h2 }}>
 
       {/* Name */}
       <Text style={{ marginRight: Sizes.h4, fontSize: Sizes.h4, fontWeight: "500", color: Colors.text }}>{t(`medication-form.title`)}</Text>

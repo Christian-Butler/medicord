@@ -1,5 +1,5 @@
 import { Buttons, Colors, Inputs, Sizes } from "@/constants/theme";
-import { searchDoctorsByName } from "@/src/api/doctors/api";
+import { searchDoctors } from "@/src/api/doctors/api";
 import { MaterialIcons } from "@expo/vector-icons";
 import DateTimePicker, { DateTimePickerEvent } from "@react-native-community/datetimepicker";
 import { Search } from "lucide-react-native";
@@ -74,7 +74,7 @@ export default function RenewModal({ visible, loading, error, onConfirm, onClose
             try {
                 setSearchLoading(true);
                 setSearchError(null);
-                const results = await searchDoctorsByName(query);
+                const results = await searchDoctors(query);
                 if (!cancelled) setDoctors(results as DoctorSearchResult[]);
             } catch {
                 if (!cancelled) setSearchError(t("find-doctor.noSearch"));
