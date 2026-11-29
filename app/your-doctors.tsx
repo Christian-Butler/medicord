@@ -1,4 +1,5 @@
 import ScreenHeader from "@/components/screen-header";
+import { Buttons, Colors, Inputs, Sizes } from "@/constants/theme";
 import { useFavouriteDoctors } from "@/src/hooks/useFavoriteDoctors";
 import { useToggleFavourite } from "@/src/hooks/useToggleFavorite";
 import { MaterialIcons } from "@expo/vector-icons";
@@ -21,49 +22,124 @@ export default function YourDoctors() {
   );
 
   return (
-    <SafeAreaProvider style={{ backgroundColor: "#EEF9FB" }}>
+    <SafeAreaProvider style={{ backgroundColor: Colors.bg1 }}>
       <ScreenHeader title={t(`your-doctors.title`)} />
 
-      <View className="mx-4 mt-4 mb-2 h-14 flex-row rounded-2xl border border-[#0D5175] items-center bg-white px-4">
-        <Search size={20} color="#778888" />
+      <View
+        style={{
+          marginHorizontal: Sizes.h4,
+          marginTop: Sizes.h3,
+          backgroundColor: Colors.bg2,
+          borderColor: Colors.secondary,
+          borderRadius: Sizes.p3,
+          height: Inputs.height,
+          paddingHorizontal: Sizes.p2,
+          borderWidth: Inputs.w0,
+          flexDirection: "row",
+          alignItems: "center",
+        }}
+      >
+        <Search size={Sizes.h4} color={Colors.textMuted} />
+
         <TextInput
-          placeholder={t(`your-doctors.search`)}
-          placeholderTextColor="#7B8A91"
+          placeholder={t(`find-doctor.search`)}
+          placeholderTextColor={Colors.textMuted}
+          style={{
+            fontSize: Sizes.paragraph,
+            color: Colors.text,
+            marginLeft: Sizes.p0,
+            flex: 1,
+          }}
           value={searchQuery}
           onChangeText={setSearchQuery}
-          className="ml-3 flex-1 text-[16px] text-black"
+          autoCapitalize="words"
+          returnKeyType="search"
         />
       </View>
 
       {loading ? (
-        <Text className="text-center mt-8 text-[16px] text-black">{t(`your-doctors.loading`)}</Text>
+        <Text
+          style={{
+            color: Colors.text,
+            fontSize: Sizes.paragraph,
+            marginTop: Sizes.h2,
+            textAlign: "center",
+          }}
+        >
+          {t(`your-doctors.loading`)}
+        </Text>
       ) : error ? (
-        <Text className="text-center mt-8 text-[16px] text-[#B42318]">{error}</Text>
+        <Text
+          style={{
+            color: Colors.error,
+            fontSize: Sizes.paragraph,
+            marginTop: Sizes.h2,
+            textAlign: "center",
+          }}
+        >
+          {error}
+        </Text>
       ) : (
         <FlatList
           data={filtered}
           keyExtractor={(item) => item.id}
-          contentContainerStyle={{ paddingBottom: 40 }}
+          contentContainerStyle={{
+            paddingHorizontal: Sizes.h5,
+            paddingTop: Sizes.p3,
+            paddingBottom: 40,
+          }}
           renderItem={({ item }) => (
             <TouchableOpacity
               onPress={() => router.push({
                 pathname: "/doctor-details",
                 params: { doctorId: item.id },
               })}
-              className="flex-row items-center justify-between px-4 py-4 border-b border-[#BEC9CA]"
+              style={{
+                flexDirection: "row",
+                alignItems: "center",
+                justifyContent: "space-between",
+                borderRadius: Sizes.p3,
+                paddingVertical: Sizes.p3,
+                paddingHorizontal: Sizes.p2,
+                backgroundColor: Colors.bg2,
+                marginVertical: Sizes.p0,
+              }}
             >
-              <View className="flex-row items-center">
+              <View style={{ flexDirection: "row", alignItems: "center" }}>
                 {item.avatar_url ? (
                   <Image
                     source={{ uri: item.avatar_url }}
-                    className="h-14 w-14 rounded-full"
+                    style={{
+                      height: Buttons.imgW,
+                      width: Buttons.imgW,
+                      borderRadius: Buttons.imgW / 2,
+                      marginRight: Sizes.p3,
+                    }}
                   />
                 ) : (
-                  <View className="h-14 w-14 rounded-full bg-[#D7E8ED]" />
+                  <View
+                    style={{
+                      height: Buttons.imgW,
+                      width: Buttons.imgW,
+                      borderRadius: Buttons.imgW / 2,
+                      marginRight: Sizes.p3,
+                      backgroundColor: Colors.textMuted,
+                    }}
+                  />
                 )}
-                <View className="ml-4">
-                  <Text className="text-[16px] font-medium text-black">{item.full_name}</Text>
-                  <Text className="text-[14px] text-gray-600">{t(`your-doctors.${item.specialty}`)}</Text>
+                <View>
+                  <Text
+                    style={{
+                      color: Colors.text,
+                      fontSize: Sizes.paragraph,
+                      fontWeight: "500",
+                    }}
+                  >
+                    {item.full_name}
+                  </Text>
+                  <Text style={{ color: Colors.textMuted, fontSize: Sizes.sm }}>
+                    {t(`your-doctors.${item.specialty}`)}
+                  </Text>
                 </View>
               </View>
 
@@ -73,12 +149,20 @@ export default function YourDoctors() {
                   refetch();
                 }}
               >
-                <MaterialIcons name="bookmark" size={28} color="#E7BF3C" />
+                <MaterialIcons name="bookmark" size={Sizes.h1} color={Colors.info} />
               </TouchableOpacity>
             </TouchableOpacity>
           )}
           ListEmptyComponent={
-            <Text className="text-center mt-8 text-[#7B8A91]">{t(`your-doctors.noFav`)}</Text>
+            <Text
+              style={{
+                color: Colors.textMuted,
+                marginTop: Sizes.h2,
+                textAlign: "center",
+              }}
+            >
+              {t(`your-doctors.noFav`)}
+            </Text>
           }
         />
       )}
