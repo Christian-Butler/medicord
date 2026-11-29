@@ -20,8 +20,6 @@ export default function BookingSuccessOverlay({
   return (
     <Modal visible={visible} transparent animationType="fade">
       <View style={{ flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(0,0,0,0.3)", paddingHorizontal: Sizes.h4 }}>
-        <Pressable style={{ position: "absolute", top: 0, right: 0, bottom: 0, left: 0 }} />
-
         <View style={{ width: "100%", maxWidth: 330, borderRadius: Sizes.h4, backgroundColor: Colors.bg1, paddingHorizontal: Sizes.p3, paddingVertical: Sizes.h1 + Sizes.h3 }}>
           <View style={{ alignItems: "center" }}>
             <View style={{ marginBottom: Sizes.h4, height: Sizes.boxS + Sizes.p2, width: Sizes.boxS + Sizes.p2, alignItems: "center", justifyContent: "center" }}>
@@ -51,6 +49,7 @@ export default function BookingSuccessOverlay({
             </Pressable>
 
             <Pressable
+              accessibilityRole="button"
               onPress={onGoHome}
               style={{ height: Sizes.BtnP, width: "100%", alignItems: "center", justifyContent: "center", borderRadius: Sizes.p2, backgroundColor: Colors.primary }}>
               <Text style={{ fontSize: Sizes.paragraph, fontWeight: "500", color: Colors.bg2 }}>

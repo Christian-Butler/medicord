@@ -26,11 +26,11 @@ export default function GPOverlay({
           <View style={{ alignItems: "center" }}>
             <View style={{ position: "relative", marginBottom: Sizes.h1 }}>
               <View style={{ height: Sizes.boxS, width: Sizes.boxS, alignItems: "center", justifyContent: "center", borderRadius: Sizes.p2, backgroundColor: Colors.primary }}>
-                <FileText size={46} color={Colors.bg2} strokeWidth={2} />
+                <FileText size={Sizes.IconLg} color={Colors.bg2} strokeWidth={2} />
               </View>
 
               <View style={{ position: "absolute", bottom: -Sizes.p2, right: -Sizes.p3, height: Sizes.h2 + Sizes.p3, width: Sizes.h2 + Sizes.p3, alignItems: "center", justifyContent: "center", borderRadius: Sizes.IconLg, backgroundColor: Colors.primary }}>
-                <UserRound size={30} color={Colors.bg2} strokeWidth={2.5} />
+                <UserRound size={Sizes.h1} color={Colors.bg2} strokeWidth={2.5} />
               </View>
             </View>
 

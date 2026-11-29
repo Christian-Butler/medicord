@@ -1,6 +1,9 @@
 import { Buttons, Colors, Sizes } from "@/constants/theme";
 import { useAppointmentList } from "@/src/hooks/useAppointmentList";
+import { useIsFavourite } from "@/src/hooks/useIsFavourite";
+import { useToggleFavourite } from "@/src/hooks/useToggleFavorite";
 import { formatAppointmentDateTime } from "@/src/utils/dateTime";
+import { MaterialIcons } from "@expo/vector-icons";
 import { router, useFocusEffect } from "expo-router";
 import React, { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -18,6 +21,27 @@ import {
 
 const CARD_GAP = 14;
 
+function BookmarkButton({ doctorId }: { doctorId: string }) {
+  const { isFavourite, setIsFavourite } = useIsFavourite(doctorId);
+  const { toggle } = useToggleFavourite();
+
+  return (
+    <TouchableOpacity
+      hitSlop={8}
+      onPress={async () => {
+        const result = await toggle(doctorId);
+        setIsFavourite(result);
+      }}
+    >
+      <MaterialIcons
+        name={isFavourite ? "bookmark" : "bookmark-border"}
+        size={Sizes.h2}
+        color={Colors.info}
+      />
+    </TouchableOpacity>
+  );
+}
+
 export default function UpcomingAppointments() {
   const { upcomingAppointments, loading, error, refetch } = useAppointmentList();
   const [activeIndex, setActiveIndex] = useState(0);
@@ -27,7 +51,7 @@ export default function UpcomingAppointments() {
 
   useFocusEffect(
     useCallback(() => {
-      refetch().catch(() => {});
+      refetch().catch(() => { });
     }, [refetch])
   );
 
@@ -87,6 +111,7 @@ export default function UpcomingAppointments() {
           const doctorName = item.doctors?.full_name ?? item.title ?? "Appointment";
           const doctorSpecialty = item.doctors?.specialty ?? item.appointment_type ?? "Consultation";
           const avatarUrl = item.doctors?.avatar_url;
+          const doctorId = item.doctors?.id ?? item.doctor_id;
 
           return (
             <View
@@ -113,6 +138,11 @@ export default function UpcomingAppointments() {
                     {formatAppointmentDateTime(item.starts_at)}
                   </Text>
                 </View>
+                {doctorId ? (
+                  <View style={styles.bookmarkContainer}>
+                    <BookmarkButton doctorId={doctorId} />
+                  </View>
+                ) : null}
               </View>
 
 
@@ -234,6 +264,10 @@ const styles = StyleSheet.create({
     fontSize: Sizes.h5,
     fontWeight: "500",
     color: Colors.text,
+  },
+  bookmarkContainer: {
+    alignSelf: "flex-start",
+    marginRight: Sizes.p1,
   },
   doctorSpecialty: {
     fontSize: Sizes.paragraph,

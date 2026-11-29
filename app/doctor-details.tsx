@@ -41,12 +41,17 @@ export default function DoctorDetails() {
 
   useEffect(() => {
     if (!doctor) return;
-    if (doctor.requires_gp_referral) {
+    const isGp = doctorProfession.trim().toUpperCase() === "GP";
+
+    setShowGpOverlay(false);
+    setShowFirstTimeOverlay(false);
+
+    if (!isGp) {
       setShowGpOverlay(true);
     } else {
       setShowFirstTimeOverlay(true);
     }
-  }, [doctor]);
+  }, [doctor, doctorProfession]);
 
   function handleGpContinue() {
     setShowGpOverlay(false);
