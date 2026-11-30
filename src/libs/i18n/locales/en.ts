@@ -941,7 +941,7 @@ export const en = {
         "Ophthalmology": "Ophthalmology",
         "Dermatology": "Dermatology",
         "Gastroenterology": "Gastroenterology",
-        "Gynaecology": "Gynaecology",
+        "Gynecology": "Gynaecology",
         "Endocrinology": "Endocrinology",
         noFav: "No favourite doctors yet.",
     },
