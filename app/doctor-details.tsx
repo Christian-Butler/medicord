@@ -5,6 +5,7 @@ import GPOverlay from "@/components/gp-referral-overlay";
 import ScreenHeader from "@/components/screen-header";
 import { Colors, Sizes } from "@/constants/theme";
 import { useDoctor } from "@/src/hooks/useDoctor";
+import { useNextAvailableSlots } from "@/src/hooks/useNextAvailableSlots";
 import { useProfile } from "@/src/hooks/useProfile";
 import { router, useLocalSearchParams } from "expo-router";
 import React, { useEffect, useState } from "react";
@@ -20,12 +21,22 @@ export default function DoctorDetails() {
   }>();
   const { t } = useTranslation();
 
-  const { doctor, loading, error } = useDoctor(doctorId ? String(doctorId) : undefined);
+  const normalizedDoctorId = doctorId ? String(doctorId) : undefined;
+  const { doctor, loading, error } = useDoctor(normalizedDoctorId);
+  const {
+    slots,
+    loading: availabilityLoading,
+    error: availabilityError,
+  } = useNextAvailableSlots(normalizedDoctorId ? [normalizedDoctorId] : []);
   const { gp } = useProfile();
 
   const doctorName = doctor?.full_name || name || t("doctor-details.doctor");
   const doctorProfession = doctor?.specialty || specialty || t("doctor-details.specialist");
-  const availableDate = closestDay || t(`doctor-details.noSlot`);
+  const availableDate = availabilityLoading
+    ? closestDay || t("speciality-container.availability")
+    : availabilityError
+      ? closestDay || t("doctor-details.noSlot")
+      : slots[normalizedDoctorId ?? ""] || t("doctor-details.noSlot");
   const bio = doctor?.bio ?? null;
   const yearsExperience = doctor?.years_experience ?? null;
   const previousExperience = doctor?.previous_experience ?? null;
@@ -157,6 +168,11 @@ export default function DoctorDetails() {
           <Text>{t(`doctor-details.closest`)}</Text>
           <Text style={styles.day}>{availableDate}</Text>
         </View>
+        {availabilityError ? (
+          <Text style={{ color: Colors.error, fontSize: Sizes.sm, textAlign: "center" }}>
+            {availabilityError}
+          </Text>
+        ) : null}
 
         <Pressable
           style={styles.containerButton}
