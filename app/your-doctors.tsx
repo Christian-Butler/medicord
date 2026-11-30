@@ -1,25 +1,64 @@
 import ScreenHeader from "@/components/screen-header";
 import { Buttons, Colors, Inputs, Sizes } from "@/constants/theme";
+import { searchDoctors } from "@/src/api/doctors/api";
 import { useFavouriteDoctors } from "@/src/hooks/useFavoriteDoctors";
 import { useToggleFavourite } from "@/src/hooks/useToggleFavorite";
 import { MaterialIcons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { Search } from "lucide-react-native";
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { FlatList, Image, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { FlatList, Image, Pressable, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
 export default function YourDoctors() {
   const { doctors, loading, error, refetch } = useFavouriteDoctors();
   const { toggle } = useToggleFavourite();
   const [searchQuery, setSearchQuery] = useState("");
+  const [searchResults, setSearchResults] = useState<any[]>([]);
+  const [searchLoading, setSearchLoading] = useState(false);
+  const [searchError, setSearchError] = useState<string | null>(null);
 
   const { t } = useTranslation();
 
-  const filtered = doctors.filter((doc) =>
-    doc.full_name.toLowerCase().includes(searchQuery.toLowerCase())
+  useEffect(() => {
+    const trimmedQuery = searchQuery.trim();
+
+    if (!trimmedQuery) {
+      setSearchResults([]);
+      setSearchError(null);
+      setSearchLoading(false);
+      return;
+    }
+
+    let cancelled = false;
+    const timeout = setTimeout(async () => {
+      try {
+        setSearchLoading(true);
+        setSearchError(null);
+        const results = await searchDoctors(trimmedQuery);
+        if (!cancelled) setSearchResults(results);
+      } catch {
+        if (!cancelled) setSearchError(t(`find-doctor.noSearch`));
+      } finally {
+        if (!cancelled) setSearchLoading(false);
+      }
+    }, 250);
+
+    return () => {
+      cancelled = true;
+      clearTimeout(timeout);
+    };
+  }, [searchQuery, t]);
+
+  const favouriteIds = useMemo(
+    () => new Set(doctors.map((doctor) => doctor.id)),
+    [doctors],
   );
+  const isSearching = searchQuery.trim().length > 0;
+  const filtered = isSearching ? searchResults : doctors;
+  const visibleLoading = isSearching ? searchLoading : loading;
+  const visibleError = isSearching ? searchError : error;
 
   return (
     <SafeAreaProvider style={{ backgroundColor: Colors.bg1 }}>
@@ -57,7 +96,7 @@ export default function YourDoctors() {
         />
       </View>
 
-      {loading ? (
+      {visibleLoading ? (
         <Text
           style={{
             color: Colors.text,
@@ -66,9 +105,9 @@ export default function YourDoctors() {
             textAlign: "center",
           }}
         >
-          {t(`your-doctors.loading`)}
+          {isSearching ? t(`find-doctor.searching`) : t(`your-doctors.loading`)}
         </Text>
-      ) : error ? (
+      ) : visibleError ? (
         <Text
           style={{
             color: Colors.error,
@@ -77,7 +116,7 @@ export default function YourDoctors() {
             textAlign: "center",
           }}
         >
-          {error}
+          {visibleError}
         </Text>
       ) : (
         <FlatList
@@ -85,15 +124,11 @@ export default function YourDoctors() {
           keyExtractor={(item) => item.id}
           contentContainerStyle={{
             paddingHorizontal: Sizes.h5,
-            paddingTop: Sizes.p3,
+            paddingTop: Sizes.h4,
             paddingBottom: 40,
           }}
           renderItem={({ item }) => (
-            <TouchableOpacity
-              onPress={() => router.push({
-                pathname: "/doctor-details",
-                params: { doctorId: item.id },
-              })}
+            <View
               style={{
                 flexDirection: "row",
                 alignItems: "center",
@@ -105,23 +140,33 @@ export default function YourDoctors() {
                 marginVertical: Sizes.p0,
               }}
             >
-              <View style={{ flexDirection: "row", alignItems: "center" }}>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={item.full_name}
+                onPress={() =>
+                  router.push({
+                    pathname: "/doctor-details",
+                    params: { doctorId: item.id },
+                  })
+                }
+                style={{ flex: 1, flexDirection: "row", alignItems: "center", paddingVertical: Sizes.p1, paddingHorizontal: Sizes.p1 }}
+              >
                 {item.avatar_url ? (
                   <Image
                     source={{ uri: item.avatar_url }}
                     style={{
-                      height: Buttons.imgW,
-                      width: Buttons.imgW,
-                      borderRadius: Buttons.imgW / 2,
+                      height: Sizes.imgApt,
+                      width: Sizes.imgApt,
+                      borderRadius: Buttons.imgW,
                       marginRight: Sizes.p3,
                     }}
                   />
                 ) : (
                   <View
                     style={{
-                      height: Buttons.imgW,
-                      width: Buttons.imgW,
-                      borderRadius: Buttons.imgW / 2,
+                      height: Sizes.imgApt,
+                      width: Sizes.imgApt,
+                      borderRadius: Buttons.imgW,
                       marginRight: Sizes.p3,
                       backgroundColor: Colors.textMuted,
                     }}
@@ -132,6 +177,7 @@ export default function YourDoctors() {
                     style={{
                       color: Colors.text,
                       fontSize: Sizes.paragraph,
+                      paddingBottom: Sizes.p1,
                       fontWeight: "500",
                     }}
                   >
@@ -141,7 +187,7 @@ export default function YourDoctors() {
                     {t(`your-doctors.${item.specialty}`)}
                   </Text>
                 </View>
-              </View>
+              </Pressable>
 
               <TouchableOpacity
                 onPress={async () => {
@@ -149,9 +195,13 @@ export default function YourDoctors() {
                   refetch();
                 }}
               >
-                <MaterialIcons name="bookmark" size={Sizes.h1} color={Colors.info} />
+                <MaterialIcons
+                  name={favouriteIds.has(item.id) ? "bookmark" : "bookmark-border"}
+                  size={Sizes.h1}
+                  color={Colors.info}
+                />
               </TouchableOpacity>
-            </TouchableOpacity>
+            </View>
           )}
           ListEmptyComponent={
             <Text
@@ -161,7 +211,7 @@ export default function YourDoctors() {
                 textAlign: "center",
               }}
             >
-              {t(`your-doctors.noFav`)}
+              {isSearching ? t(`find-doctor.noDoctors`) : t(`your-doctors.noFav`)}
             </Text>
           }
         />
