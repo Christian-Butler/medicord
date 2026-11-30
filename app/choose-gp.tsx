@@ -38,11 +38,14 @@ export default function ChooseGp() {
 
   const queryGps = useMemo(() => {
     const trimmedSearchQuery = timedQuery.trim().toLowerCase();
-    if (!trimmedSearchQuery) return doctors;
-    return doctors.filter((doc) =>
-      doc.full_name?.toLowerCase().includes(trimmedSearchQuery)
-    );
-  }, [doctors, timedQuery]);
+    return doctors
+      .filter(
+        (doc) =>
+          !trimmedSearchQuery ||
+          doc.full_name?.toLowerCase().includes(trimmedSearchQuery)
+      )
+      .sort((a, b) => Number(b.id === gp?.id) - Number(a.id === gp?.id));
+  }, [doctors, timedQuery, gp?.id]);
 
   async function handleChooseGp(gpId: string) {
     const updated = await handleUpdateGp(gpId);

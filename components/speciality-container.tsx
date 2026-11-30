@@ -82,11 +82,17 @@ export default function SpecialityContainer({
 
   const querySpecialtyDoctors = useMemo(() => {
     const trimmedSearchQuery = timedQuery.trim().toLowerCase();
-    if (!trimmedSearchQuery) return doctors;
-    return doctors.filter((doc) =>
-      doc.full_name?.toLowerCase().includes(trimmedSearchQuery),
+    const filteredDoctors = doctors.filter(
+      (doc) =>
+        !trimmedSearchQuery ||
+        doc.full_name?.toLowerCase().includes(trimmedSearchQuery),
     );
-  }, [doctors, timedQuery]);
+    if (specialty !== "GP") return filteredDoctors;
+
+    return filteredDoctors.sort(
+      (a, b) => Number(b.id === gp?.id) - Number(a.id === gp?.id),
+    );
+  }, [doctors, timedQuery, specialty, gp?.id]);
 
   return (
     <View>
